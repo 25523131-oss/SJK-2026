@@ -1,0 +1,93 @@
+
+services:
+  database:
+    image: mariadb:10.11
+    container_name: pantau-hukum-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: pantau_hukum
+      MARIADB_USER: pantau_user
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Jakarta
+    networks:
+      default:
+        aliases:
+          - database
+    volumes:
+      - pantau_hukum_data:/var/lib/mysql
+      - ./database/pantau_hukum_backup.sql:/docker-entrypoint-initdb.d/01_backup.sql:ro
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pantau-hukum-backend
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    environment:
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_NAME: pantau_hukum
+      DB_USER: pantau_user
+      DB_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Jakarta
+    depends_on:
+      - database
+    networks:
+      default:
+        aliases:
+          - backend
+    volumes:
+      - ./backend/uploads:/var/www/html/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pantau-hukum-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      default:
+        aliases:
+          - frontend
+  nagios:
+    image: jasonrivers/nagios:latest
+    container_name: pantau-hukum-nagios
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nagios/monitor:/opt/nagios/etc/monitor
+      - ./nagios/config/localhost.cfg:/opt/nagios/etc/objects/localhost.cfg
+    depends_on:
+      - frontend
+      - backend
+      - database
+
+
+  phpmyadmin:
+    image: phpmyadmin:5.2.2-apache
+    container_name: pantau-hukum-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: database
+      PMA_PORT: 3306
+    depends_on:
+      - database
+
+
+volumes:
+  pantau_hukum_data:
+
+networks:
+  default:
+    driver: bridge
+    name: pantauhukum_network
