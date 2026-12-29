@@ -1,6 +1,6 @@
 # SJK-2026
-Dibuat oleh Kaum Sat Set (kelompok 3)
-Joselyn Putra Wiratama - 25523
+# Dibuat oleh Kaum Sat Set (kelompok 3)
+Joselyn Putra Wiratama - 25523148
 Nuzula Firmansyah - 25523137
 Shalwa Ikara Putri - 25523004
 Nurrahmatia - 25523131
